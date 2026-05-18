@@ -1,5 +1,6 @@
 {
-  "name": "My list Supermarket",
-  "description": "Uma lista de compras PWA focada em cliques e simplicidade.",
-  "requestFramePermissions": []
+  "name": "Lista de Compras Inteligente",
+  "description": "Uma lista de compras simples e eficiente, focada em acessibilidade para todas as idades.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
 }
