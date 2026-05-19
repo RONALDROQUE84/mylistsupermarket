@@ -20,6 +20,7 @@
     "dotenv": "^17.2.3",
     "expo": "^55.0.8",
     "express": "^4.21.2",
+    "firebase": "^12.13.0",
     "lucide-react": "^0.546.0",
     "lucide-react-native": "^1.6.0",
     "motion": "^12.23.24",
@@ -32,6 +33,7 @@
     "react-native-screens": "^4.24.0",
     "react-native-svg": "^15.15.4",
     "react-native-web": "^0.21.2",
+    "recharts": "^3.8.1",
     "vite": "^6.2.0",
     "vite-plugin-react-native-web": "^3.1.2"
   },

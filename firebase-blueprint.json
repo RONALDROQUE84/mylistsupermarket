@@ -1,0 +1,78 @@
+{
+  "entities": {
+    "User": {
+      "title": "User Profile",
+      "description": "User preferences and identity",
+      "type": "object",
+      "properties": {
+        "name": { "type": "string" },
+        "email": { "type": "string" },
+        "phoneNumber": { "type": "string" },
+        "familyId": { "type": "string" },
+        "joinedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["name"]
+    },
+    "Family": {
+      "title": "Family Group",
+      "description": "A group of users sharing lists",
+      "type": "object",
+      "properties": {
+        "name": { "type": "string" },
+        "creatorId": { "type": "string" },
+        "members": { "type": "array", "description": "List of user identifiers (emails or phone numbers)" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["name", "members"]
+    },
+    "ShoppingList": {
+      "title": "Shopping List",
+      "description": "A shared shopping list",
+      "type": "object",
+      "properties": {
+        "items": { "type": "array", "description": "List of items in the shopping list" },
+        "name": { "type": "string", "description": "Name of the list" },
+        "ownerId": { "type": "string" },
+        "ownerName": { "type": "string" },
+        "familyId": { "type": "string", "description": "ID of the family this list belongs to" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["items", "updatedAt"]
+    },
+    "Event": {
+      "title": "Shared Event (Racha Festa)",
+      "description": "Event for splitting costs between members",
+      "type": "object",
+      "properties": {
+        "name": { "type": "string" },
+        "type": { "type": "string", "enum": ["churras", "festa", "viagem", "outros"] },
+        "creatorId": { "type": "string" },
+        "creatorName": { "type": "string" },
+        "members": { "type": "array" },
+        "items": { "type": "array" },
+        "expenses": { "type": "array" },
+        "pixKey": { "type": "string" },
+        "totalAmount": { "type": "number" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      }
+    }
+  },
+  "firestore": {
+    "/users/{userId}": {
+      "schema": "User",
+      "description": "User profiles"
+    },
+    "/families/{familyId}": {
+      "schema": "Family",
+      "description": "Family groups"
+    },
+    "/lists/{listId}": {
+      "schema": "ShoppingList",
+      "description": "Top-level collection for shared shopping lists"
+    },
+    "/events/{eventId}": {
+      "schema": "Event",
+      "description": "Shared events for cost splitting"
+    }
+  }
+}

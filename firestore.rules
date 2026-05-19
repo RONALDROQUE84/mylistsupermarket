@@ -1,0 +1,96 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    
+    // 1. Global safety net
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    // Helpers
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isEmailVerified() {
+      return request.auth.token.email_verified == true;
+    }
+
+    function isValidId(id) {
+      return id is string && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    // 2. User Profiles
+    match /users/{userId} {
+      allow get: if isSignedIn();
+      allow create, update: if isSignedIn() && request.auth.uid == userId;
+    }
+
+    // 3. Family Groups
+    function isMemberOfFamily(familyData) {
+      return isSignedIn() && (
+        request.auth.uid in familyData.members || 
+        familyData.members.hasAny([request.auth.uid, request.auth.token.email])
+      );
+    }
+
+    match /families/{familyId} {
+      // Allow any signed in user to check if a family exists (needed for join)
+      allow get: if isSignedIn();
+      
+      // Allow members to listen to updates
+      allow list: if isSignedIn() && isMemberOfFamily(resource.data);
+      
+      allow create: if isSignedIn();
+      allow update: if isMemberOfFamily(resource.data) && incoming().creatorId == existing().creatorId;
+    }
+
+    // 4. Shopping List Validation
+    function isValidShoppingList(data) {
+      return data.keys().hasAll(['items', 'updatedAt']) 
+        && data.items is list
+        && data.items.size() <= 500;
+    }
+
+    match /lists/{listId} {
+      allow read, write: if isSignedIn() 
+        && listId.startsWith('family_') 
+        && get(/databases/$(database)/documents/families/$(listId.replace('family_', ''))).data.members.hasAny([request.auth.uid]);
+      
+      // Allow legacy shared lists for backward compatibility or individual use
+      allow read, write: if isSignedIn() && !listId.startsWith('family_');
+    }
+
+    // 5. Shared Events (Racha & Churras)
+    function isValidEvent(data) {
+      return data.keys().hasAll(['name', 'creatorId', 'creatorName', 'members', 'items', 'expenses', 'createdAt'])
+        && data.name is string
+        && data.members is list
+        && data.items is list
+        && data.expenses is list;
+    }
+
+    match /events/{eventId} {
+      allow read: if true; // Allows anyone with the link to join
+      
+      allow create: if isSignedIn() 
+        && isValidId(eventId)
+        && isValidEvent(incoming())
+        && incoming().creatorId == request.auth.uid;
+
+      allow update: if isSignedIn() && isValidEvent(incoming());
+      
+      allow delete: if isSignedIn() && (
+        resource.data.creatorId == request.auth.uid
+      );
+    }
+  }
+}
